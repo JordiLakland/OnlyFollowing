@@ -14,7 +14,8 @@ Instagram started as a way to stay close to the people you care about. Today eve
 | Stories | The Explore grid, hashtags and places |
 | Direct messages | Suggested posts in the feed |
 | Profiles and searching for people | "Suggested for you" carousels |
-| Posting your own photos and videos | |
+| Posting your own photos and videos | The back arrow to the algorithmic feed |
+| Your phone's light or dark mode | |
 
 ## Download and install
 

@@ -5,7 +5,6 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Bitmap;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -18,6 +17,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -49,13 +49,20 @@ public class MainActivity extends Activity {
             WebView.setWebContentsDebuggingEnabled(true);
         }
 
+        // The WebView sits in a container: a WebView ignores its own padding when it draws,
+        // so the container is what keeps the page clear of the status and navigation bars.
+        int barColor = getColor(R.color.bars);
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(barColor);
         web = new WebView(this);
-        web.setBackgroundColor(Color.WHITE);
-        setContentView(web);
+        web.setBackgroundColor(barColor);
+        root.addView(web, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
 
         // Android 15 draws apps edge to edge: keep clear of the system bars.
         if (Build.VERSION.SDK_INT >= 30) {
-            web.setOnApplyWindowInsetsListener((View v, WindowInsets insets) -> {
+            root.setOnApplyWindowInsetsListener((View v, WindowInsets insets) -> {
                 android.graphics.Insets bars = insets.getInsets(
                         WindowInsets.Type.systemBars() | WindowInsets.Type.ime());
                 v.setPadding(bars.left, bars.top, bars.right, bars.bottom);

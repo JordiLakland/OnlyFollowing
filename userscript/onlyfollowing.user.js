@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OnlyFollowing
 // @namespace    https://github.com/JordiLakland/OnlyFollowing
-// @version      0.1.0
+// @version      0.2.0
 // @description  Instagram, only the people you follow. Opens the Following feed and hides Reels, Explore and suggested content. Stories, DMs, profiles and posting keep working.
 // @match        https://www.instagram.com/*
 // @match        https://instagram.com/*
@@ -52,9 +52,30 @@
 
   enforce();
 
-  // Hide the Reels entries in the navigation bar.
   const css = `
-    a[href="/reels/"], a[href^="/reels/"] { display: none !important; }
+    /* Hide the Reels entries in the navigation bar. */
+    a[href="/reels/"], a[href^="/reels/"], .of-hidden { display: none !important; }
+
+    /* The Following header has a back arrow to the algorithmic feed: hide the arrow, keep the title. */
+    a[href="/?variant=home"] { pointer-events: none !important; }
+    a[href="/?variant=home"] svg { display: none !important; }
+
+    /* Bottom navigation as a floating, rounded bar, like the native app. */
+    .of-nav {
+      left: 12px !important; right: 12px !important; bottom: 12px !important;
+      width: auto !important; border-radius: 26px !important; overflow: hidden !important;
+      background: rgba(255, 255, 255, 0.9) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.08) !important;
+    }
+    @media (prefers-color-scheme: dark) {
+      .of-nav {
+        background: rgba(38, 38, 38, 0.9) !important;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(255, 255, 255, 0.1) !important;
+      }
+    }
+    /* Room so the last post isn't hidden behind the raised bar. */
+    body { padding-bottom: 16px !important; }
   `;
   function addStyle() {
     if (document.getElementById('only-following-css')) return;
@@ -68,6 +89,34 @@
   function fixLinks() {
     for (const a of document.querySelectorAll('a[href="/"]')) a.setAttribute('href', FOLLOWING);
     for (const a of document.querySelectorAll('a[href="/explore/"]')) a.setAttribute('href', SEARCH);
+  }
+
+  // Finds the bottom navigation bar, marks it for the floating style, and removes the
+  // whole Reels slot so the remaining buttons spread evenly.
+  function styleNav() {
+    const dm = document.querySelector('a[href^="/direct/"]');
+    if (!dm) return;
+    let nav = dm;
+    while (nav && nav !== document.body && getComputedStyle(nav).position !== 'fixed') nav = nav.parentElement;
+    if (!nav || nav === document.body || nav.getBoundingClientRect().top < innerHeight / 2) return;
+    nav.classList.add('of-nav');
+
+    // The row that holds one slot per button: the closest common ancestor of the links.
+    const links = [...nav.querySelectorAll('a[href]')];
+    if (links.length < 2) return;
+    let row = links[0].parentElement;
+    while (row && row !== nav && !links.every(a => row.contains(a))) row = row.parentElement;
+    if (!row) return;
+    for (const slot of row.children) {
+      if (slot.querySelector('a[href^="/reels"]')) slot.classList.add('of-hidden');
+    }
+    row.style.justifyContent = 'space-around';
+
+    // Let the bar's own background and shadow show: clear the inner layers.
+    for (let e = row; e && e !== nav; e = e.parentElement) {
+      e.style.background = 'transparent';
+      e.style.borderTop = '0';
+    }
   }
 
   function isSuggestedLabel(text) {
@@ -108,6 +157,7 @@
     }
     addStyle();
     fixLinks();
+    styleNav();
     hideSuggested();
   }
 

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed icon (Android 13+): the system tints this shape. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeWidth="4.5" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF"
+        android:pathData="M54,30.5a23.5,23.5 0,1 1,0 47a23.5,23.5 0,1 1,0 -47z" />
+    <group>
+        <clip-path android:pathData="M54,35a19,19 0,1 1,0 38a19,19 0,1 1,0 -38z" />
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M54,49.5m-7.5,0a7.5,7.5 0,1 1,15 0a7.5,7.5 0,1 1,-15 0" />
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M37,76c0,-10.5 7.6,-17.5 17,-17.5s17,7 17,17.5z" />
+    </group>
+</vector>
