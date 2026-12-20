@@ -1,0 +1,57 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Release signing reads keystore.properties (never committed). Without it the release
+// build is unsigned, and you can keep using the debug build.
+def keystoreFile = rootProject.file('keystore.properties')
+def keystore = new Properties()
+if (keystoreFile.exists()) keystoreFile.withInputStream { keystore.load(it) }
+
+android {
+    namespace 'app.onlyfollowing'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'app.onlyfollowing'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+        resValue 'string', 'app_name', 'OnlyFollowing'
+    }
+
+    sourceSets {
+        // The filter lives in userscript/: the app and the userscript share one file.
+        main.assets.srcDirs += rootProject.file('userscript')
+    }
+
+    signingConfigs {
+        if (keystoreFile.exists()) {
+            release {
+                storeFile file(keystore['storeFile'])
+                storePassword keystore['storePassword']
+                keyAlias keystore['keyAlias']
+                keyPassword keystore['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            // Installs next to the release build, so you can test both on one device.
+            applicationIdSuffix '.dev'
+            versionNameSuffix '-dev'
+            resValue 'string', 'app_name', 'OnlyFollowing Dev'
+        }
+        release {
+            minifyEnabled false
+            if (keystoreFile.exists()) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
